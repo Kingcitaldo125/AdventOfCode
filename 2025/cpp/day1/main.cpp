@@ -16,6 +16,7 @@ std::vector<std::string> read_configuration(const std::string &config_file)
     return cfg;
 }
 
+// retrieve the 'encoded' password
 int get_password(const std::vector<std::string> &cfg)
 {
     constexpr int positions = 100;
