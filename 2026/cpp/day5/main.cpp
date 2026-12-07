@@ -204,18 +204,6 @@ long get_commands_sum(const std::vector<std::vector<std::shared_ptr<Button>>>& c
     return sum;
 }
 
-/*
-[9][*9]
-[9][*9][1->9]
-[9][9]
-[9][oct][9]
-[9][*9][oct]
-[9][9][oct]
-[9][*9][*9]
-[9][*9][9]
-[9][9][*9]
-[9][9][9]
-*/
 int main()
 {
     std::vector<std::vector<std::shared_ptr<Button>>> buttons{
