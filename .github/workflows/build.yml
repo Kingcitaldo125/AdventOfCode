@@ -19,9 +19,4 @@ jobs:
         run: sudo apt -y update && sudo apt -y install cmake build-essential
 
       - name: Build sources
-        run: |
-          for dir in $(dirname `find . -name CMakeLists.txt`); do
-            pushd $PWD >/dev/null
-            cd $dir && cmake -S . -B build && cmake --build build/ --parallel 4
-            popd >/dev/null
-          done
+        run: bash build-all.sh
