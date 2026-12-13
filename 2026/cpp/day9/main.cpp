@@ -72,6 +72,9 @@ inline void fill_in_corners(grid_t& grid)
     const std::size_t rows = grid.size();
     const std::size_t columns = grid[0].size();
 
+    if (rows == 0 || columns == 0)
+        return;
+
     grid[0][0] = TOP_LEFT_CORNER;
     grid[0][columns - 1] = TOP_RIGHT_CORNER;
     grid[rows - 1][0] = BOTTOM_LEFT_CORNER;
@@ -168,6 +171,8 @@ void repair_board(grid_t& grid)
     {
         return a >= b;
     };
+
+    fill_in_corners(grid);
 
     const std::size_t rows = grid.size();
     const std::size_t columns = grid[0].size();
