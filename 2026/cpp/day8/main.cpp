@@ -4,11 +4,9 @@
 
 #include <cassert>
 
-static const std::string parameters = 
-"Seed: abcde\n"
-"Password start: 60\n"
-"Password length: 8\n"
-;
+static const std::string parameters = "Seed: abcde\n"
+                                      "Password start: 60\n"
+                                      "Password length: 8\n";
 
 struct Parameters
 {
@@ -37,16 +35,16 @@ std::vector<std::string> split_string(const std::string &mstr, const char delim)
     return splits;
 }
 
-Parameters parse_parameters(const std::string& params)
+Parameters parse_parameters(const std::string &params)
 {
     Parameters p;
     const auto splits = split_string(params, '\n');
-    for(const auto& split : splits)
+    for (const auto &split : splits)
     {
         if (split.find("Seed:") != std::string::npos)
         {
             p.seed = split_string(split, ':').back();
-            p.seed = p.seed.substr(p.seed.find(' ')+1);
+            p.seed = p.seed.substr(p.seed.find(' ') + 1);
         }
         else if (split.find("Password start:") != std::string::npos)
         {
@@ -60,20 +58,21 @@ Parameters parse_parameters(const std::string& params)
     return p;
 }
 
-std::string password_generate_help(const Parameters& parameters, std::string mstr, const int N)
+std::string password_generate_help(const Parameters &parameters, std::string mstr, const int N)
 {
     if (mstr.size() >= parameters.start + parameters.length)
         return mstr;
     const auto mstr2 = mstr.substr(N - 1, N);
-    return password_generate_help(parameters, mstr + std::string(mstr2.rbegin(), mstr2.rend()), N + 1);
+    return password_generate_help(parameters, mstr + std::string(mstr2.rbegin(), mstr2.rend()),
+                                  N + 1);
 }
 
-inline std::string password_generate(const Parameters& p)
+inline std::string password_generate(const Parameters &p)
 {
     return password_generate_help(p, p.seed, 1);
 }
 
-inline std::string print_password(const Parameters& parameters, const std::string& mstr)
+inline std::string print_password(const Parameters &parameters, const std::string &mstr)
 {
     const int start = parameters.start - 1;
     const int end = parameters.length;
@@ -84,6 +83,6 @@ int main()
 {
     Parameters p = parse_parameters(parameters);
     const auto pass = password_generate(p);
-    assert(print_password(p,pass) == "dceacbed");
+    assert(print_password(p, pass) == "dceacbed");
     return 0;
 }
