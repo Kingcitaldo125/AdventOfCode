@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <sstream>
+#include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
@@ -82,6 +83,8 @@ struct Room
     std::vector<std::string> mundane_grid;
 };
 
+using Rooms_t = std::unordered_map<std::string,Room>;
+
 std::ostream& operator<<(std::ostream& stream, const Room& other_room)
 {
     stream << other_room.id << ":\n";
@@ -95,6 +98,14 @@ std::ostream& operator<<(std::ostream& stream, const Room& other_room)
         stream << row << "\n";
     }
     return stream;
+}
+
+inline void print_grid(const std::vector<std::string>& grid)
+{
+    for(const auto& row : grid)
+    {
+        std::cout << row << "\n";
+    }
 }
 
 // Split a string based on a character delimiter and return a list of strings split around that delimiter
@@ -112,10 +123,9 @@ std::vector<std::string> split_string(const std::string &str, const char delim)
 }
 
 // Take in an input string and parse out collections of rooms from the string's contents
-std::vector<Room> create_rooms(const std::string& input)
+Rooms_t create_rooms(const std::string& input)
 {
-    std::vector<Room> rooms;
-    std::unordered_set<std::string> room_ids;
+    Rooms_t rooms;
     Room r;
     const auto splits = split_string(input,'\n');
     int newline_count = 0;
@@ -125,8 +135,8 @@ std::vector<Room> create_rooms(const std::string& input)
         if (newline_count == 4)
         {
             newline_count = 0;
-            rooms.push_back(std::move(r));
-            room_ids.insert(r.id);
+            rooms[r.id] = std::move(r);
+            //std::cout << r.id << " = \"" << r << "\"\n";
         }
 
         if (it->find("Room") != std::string::npos)
@@ -165,10 +175,9 @@ std::vector<Room> create_rooms(const std::string& input)
         }
     }
 
-    if (room_ids.find(r.id) == room_ids.end())
+    if (rooms.find(r.id) == rooms.end())
     {
-        rooms.push_back(std::move(r));
-        room_ids.insert(r.id);
+        rooms[r.id] = r;
     }
 
     return rooms;
@@ -206,13 +215,62 @@ std::string replace(std::string mstr, const std::string& mstr2, const char t)
     return total_prefix + replace(std::string(next_it, mstr.end()), mstr2, t);
 }
 
+std::string deploy(Rooms_t& rooms, const Room& room)
+{
+    std::unordered_set<std::string> search_room_ids;
+    auto rgrid = flatten(room.recursive_grid);
+
+    for(const auto& room_id : rgrid)
+    {
+        search_room_ids.insert(std::string(1,room_id));
+    }
+
+    for(const auto& room_id : search_room_ids)
+    {
+        auto xgrid = flatten(rooms[room_id].mundane_grid);
+        std::cout << "room_id: '" << room_id << "' xgrid:\n";
+        std::cout << xgrid << "\n";
+        rgrid = replace(rgrid,xgrid,room_id.front());
+    }
+
+    return rgrid;
+}
+
+std::vector<std::string> format_grid_string(const Room& room, const std::string& grid_string)
+{
+    std::size_t col_count = room.recursive_grid.size();
+    col_count = col_count * col_count;
+
+    std::vector<std::string> grid(col_count);
+    std::string holder;
+    for(std::size_t i = 0; i < grid_string.size(); ++i)
+    {
+        if (i % col_count == 0 && i > 0)
+        {
+            std::cout << "pushing: " << holder << "\n";
+            grid.push_back(std::move(holder));
+        }
+        holder += grid_string[i];
+    }
+    return grid;
+}
+
 int main()
 {
-    const auto rooms = create_rooms(room_input);
+    auto rooms = create_rooms(room_input);
+    const auto Troom = rooms["T"];
+    const auto xgrid = deploy(rooms, Troom);
+    const auto gs_formatted = format_grid_string(Troom, xgrid);
+    /*
+    std::cout << "xgrid:\n";
+    print_grid(gs_formatted);
     std::cout << rooms.size() << " rooms:\n";
+    */
+    /*
     for(const auto& r : rooms)
     {
-        std::cout << r << "\n";
+        std::cout << r.second << "\n";
     }
+    */
     return 0;
 }
