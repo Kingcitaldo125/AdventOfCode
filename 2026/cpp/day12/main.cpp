@@ -83,6 +83,12 @@ struct Room
     std::vector<std::string> mundane_grid;
 };
 
+enum class DEPLOY_MODE
+{
+    RECURSIVE = 0,
+    MUNDANE,
+};
+
 using Rooms_t = std::unordered_map<std::string,Room>;
 
 std::ostream& operator<<(std::ostream& stream, const Room& other_room)
@@ -234,7 +240,7 @@ std::vector<std::string> format_grid_string(const Room& room, const std::string&
     return grid;
 }
 
-void replace_cell_in_grid(std::vector<std::string>& grid, const Room& room, const std::size_t x, const std::size_t y)
+void replace_cell_in_grid(std::vector<std::string>& grid, const Room& room, const DEPLOY_MODE deploy_mode, const std::size_t x, const std::size_t y)
 {
     // Fill in a N*N subgrid using the 'mundane_grid' contents of the room we were given
     const std::size_t mg_size = room.mundane_grid.size();
@@ -249,14 +255,28 @@ void replace_cell_in_grid(std::vector<std::string>& grid, const Room& room, cons
             if (mg_y >= mg_size)
                 break;
 
-            row[col_idx] = room.mundane_grid[mg_y][mg_x];
+            switch(deploy_mode)
+            {
+                case DEPLOY_MODE::RECURSIVE:
+                {
+                    row[col_idx] = room.recursive_grid[mg_y][mg_x];
+                    break;
+                }
+                case DEPLOY_MODE::MUNDANE:
+                {
+                    row[col_idx] = room.mundane_grid[mg_y][mg_x];
+                    break;
+                }
+            }
+
             ++mg_x;
         }
+
         ++mg_y;
     }
 }
 
-std::vector<std::string> deploy(Rooms_t& rooms, const Room& room)
+std::vector<std::string> deploy(Rooms_t& rooms, const Room& room, const DEPLOY_MODE deploy_mode)
 {
     const std::size_t rgrid_size = room.recursive_grid.size();
     const std::size_t xgrid_size = rgrid_size * rgrid_size;
@@ -283,8 +303,8 @@ std::vector<std::string> deploy(Rooms_t& rooms, const Room& room)
         auto& row = room.recursive_grid[row_idx];
         const auto col_mag = row.size();
         std::size_t x = 0;
-        //std::cout << "row: " << row << "\n";
-        //std::cout << "y: " << y << "\n";
+        std::cout << "row: " << row << "\n";
+        std::cout << "y: " << y << "\n";
         for(std::size_t col_idx = 0; col_idx < col_mag; ++col_idx)
         {
             if (col_idx >= row.size())
@@ -292,14 +312,16 @@ std::vector<std::string> deploy(Rooms_t& rooms, const Room& room)
 
             // Replace this room's ID with its mundane contents
             const std::string room_cell = std::string(1, row[col_idx]);
-            auto& room = rooms[room_cell];
-            //std::cout << "room: " << room.id << "\n";
-            //std::cout << "col_idx: " << col_idx << "\n";
-            replace_cell_in_grid(grid, room, x, y);
-            x += col_mag;
+            auto& oroom = rooms[room_cell];
+            std::cout << "oroom: " << oroom.id << "\n";
+            std::cout << "col_idx: " << col_idx << "\n";
+            //std::cout << "room_cell size: " << room_cell.size() << "\n";
+            std::cout << "x: " << x << "\n";
+            replace_cell_in_grid(grid, oroom, deploy_mode, x, y);
+            x += oroom.recursive_grid.size();
         }
         y += rgrid_size;
-        //puts("");
+        puts("");
     }
 
     return grid;
@@ -308,7 +330,20 @@ std::vector<std::string> deploy(Rooms_t& rooms, const Room& room)
 int main()
 {
     auto rooms = create_rooms(room_input);
-    auto grid = deploy(rooms, rooms["T"]);
-    print_grid(grid);
+    auto grid = deploy(rooms, rooms["T"], DEPLOY_MODE::RECURSIVE);
+    //print_grid(grid);
+
+    /*
+    */
+    Room holder;
+    holder.id = "X";
+    holder.recursive_grid = std::vector<std::string>(grid.size());
+    for(std::size_t idx = 0; idx < grid.size(); ++idx)
+    {
+        holder.recursive_grid[idx] = grid[idx];
+    }
+
+    auto grid2 = deploy(rooms, holder, DEPLOY_MODE::MUNDANE);
+    print_grid(grid2);
     return 0;
 }
