@@ -185,8 +185,8 @@ void repair_board(grid_t &grid)
                 if (tile != DAMAGED)
                     continue;
 
-                std::unordered_map<char,int> tile_counts;
-                std::map<int,char,decltype(cmpLambda)> tile_counts_rev(cmpLambda);
+                std::unordered_map<char, int> tile_counts;
+                std::map<int, char, decltype(cmpLambda)> tile_counts_rev(cmpLambda);
                 auto neighbors = get_neighbors(grid, static_cast<int>(j), static_cast<int>(i));
                 // For each tile type, walk through the neighbor pieces and compute which tile type
                 // is the best fit for this broken piece
